@@ -1,6 +1,0 @@
-policy/
-  policy-definition/
-  policy-assignment/
-  policy-set-definition/
-  exemption/
-  machine-configuration/
