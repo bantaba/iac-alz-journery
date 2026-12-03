@@ -1,6 +1,8 @@
 # Sample Web App Module
-
 This module demonstrates the "Platform and Workload" separation model. It consumes foundational infrastructure from the `platform` zone and uses the `common` module for standardized naming and tagging.
+
+## Path
+`src/modules/workloads/webapp/`
 
 ## Resources Created
 - `azurerm_linux_web_app`: A Linux-based Web App.
@@ -12,14 +14,16 @@ module "webapp" {
   source = "../../modules/workloads/webapp"
 
   # Inputs provided by the platform configuration
-  vnet_id             = var.vnet_id
+  hub_vnet_id          = var.hub_vnet_id
+  vnet_id              = var.vnet_id
+  subnet_id            = var.subnet_id
   resource_group_name = var.resource_group_name
-  location            = var.location
+  location             = var.location
 
   # Workload specific configuration
-  workload_name      = "my-sample-app"
-  app_service_sku    = "P1v2"
-  
+  workload_name       = "my-sample-app"
+  app_service_sku     = "P1v2"
+
   # Extra tags
   extra_tags = {
     Department = "Engineering"
@@ -31,7 +35,9 @@ module "webapp" {
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `hub_vnet_id` | `string` | - | The ID of the Hub Virtual Network (provided by Platform). |
 | `vnet_id` | `string` | - | The ID of the Virtual Network (provided by Platform). |
+| `subnet_id` | `string` | - | The ID of the Subnet for VNet Integration (provided by Platform). |
 | `resource_group_name` | `string` | - | The name of the Resource Group. |
 | `location` | `string` | - | The Azure region. |
 | `workload_name` | `string` | - | The specific name of the workload. |

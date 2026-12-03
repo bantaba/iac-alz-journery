@@ -30,6 +30,8 @@ resource "azurerm_linux_web_app" "default" {
 
   site_config {
     linux_s_container_instance_type = "Linux"
+    enabled = true
+    subnet_id = var.subnet_id
   }
 
   tags = module.common_tags.tags

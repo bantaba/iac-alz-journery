@@ -17,15 +17,15 @@ resource "azurerm_storage_account" "sa" {
   public_network_access_enabled = var.public_network_access_enabled
 
   # network access config
-  # dynamic "network_rules" {
-  #   for_each = var.network_rules_enabled ? [1] : []
-  #   content {
-  #     ip_rules                   = var.allowed_ip_ranges
-  #     default_action             = var.network_rules_default_action
-  #     bypass                     = var.network_rules_bypass
-  #     virtual_network_subnet_ids = var.allowed_subnet_ids
-  #   }
-  # } # TODO: enable for later
+  dynamic "network_rules" {
+    for_each = var.network_rules_enabled ? [1] : []
+    content {
+      ip_rules                   = var.allowed_ip_ranges
+      default_action             = var.network_rules_default_action
+      bypass                     = var.network_rules_bypass
+      virtual_network_subnet_ids = var.allowed_subnet_ids
+    }
+  }
 
   # Blob properties for enhanced security
   blob_properties {
