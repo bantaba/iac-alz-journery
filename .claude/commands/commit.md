@@ -1,23 +1,64 @@
----
-description: Group related changes into atomic commits with Conventional Commit messages
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git commit:*), Bash(git reset:*)
----
+# Git Workflow — Agent Rules
 
-Review all changes in the repository, group related changes into logical atomic commits, and commit each group separately.
+Applies to all staging, committing, branching, and pushing. Complements `terraform-azure.md` — both apply when actions overlap.
 
-1. **Inspect the workspace:** Run `git status` and `git diff` (and `git diff --cached` if anything is already staged) to examine all modified, added, and deleted files.
-2. **Security check:** Scan for sensitive files (such as `.env`, credentials, private keys, or secrets). If any are untracked or modified, warn me and stop before staging them.
-3. **Reset existing staging (if mixed):** If unrelated changes are already staged together in the index, run `git reset` to unstage them so they can be grouped cleanly.
-4. **Cluster related changes:** Partition all changes into logical, atomic groups based on feature, bug fix, refactor, documentation, or dependency updates:
-   - Keep tightly coupled changes together (e.g., a component change + its unit test + its styles belong in one commit).
-   - Separate unrelated changes into distinct commits (e.g., a bug fix in `auth/` should be committed separately from a formatting update in `README.md`).
-   - If a single file contains two completely unrelated edits, note it and stage it with its primary logical group (or use `git add -p` if appropriate).
-5. **Stage and commit each group sequentially:** For each logical group:
-   - Stage only the files belonging to that group using `git add <file1> <file2> ...`.
-   - Draft a message following the **Conventional Commits** specification:
-     - Format: `<type>(<optional-scope>): <imperative summary>` (under 72 characters).
-     - Valid types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
-     - Use the imperative mood (e.g., "add rate limiting" rather than "added rate limiting").
-     - Add a concise bulleted body after a blank line if the *why* behind the change is not obvious from the subject.
-   - Run `git commit` for that group before moving to the next group.
-6. **Final summary:** Once all groups are committed, output a list of every commit hash and message created, along with `git status` to confirm a clean working tree.
+## Staging
+
+- `git status` before staging. Stage with `git add <paths>` — never blanket `git add .` unless every change belongs to the commit.
+- `git diff --cached` before every commit. If the diff contains a secret (key, token, connection string, certificate) — stop, remove it, rotate it, add to `.gitignore`.
+- Never stage: `.tfstate`, `.tfstate.backup`, `.terraform/`, `*.tfplan`, `override.tf`, `*_override.tf`, `.env`, `*.pem`, `*.key`, `credentials.json`, `crash.log`.
+- Confirm `.gitignore` covers the above before the first commit in a new repo.
+
+## Commit messages — Conventional Commits
+
+Format: `<type>[(<scope>)][!]: <summary>`
+
+| Type | Use for |
+|---|---|
+| `feat` | New capability, resource, module, or variable |
+| `fix` | Bug fix, incorrect config |
+| `refactor` | Restructure, no functional change |
+| `docs` | README, comments, descriptions only |
+| `chore` | Dependency/provider bumps, tooling config |
+| `style` | `terraform fmt` / whitespace only |
+| `test` | Tests only |
+| `perf` | Performance, no behaviour change |
+
+**Scope** = module folder or area touched: `feat(network-hub): add private endpoint support`, `fix(sql-database): correct failover group name`, `chore(deps): bump azurerm to ~> 4.14`. Omit scope only for truly cross-cutting changes.
+
+**Summary:** imperative mood, lowercase after colon, no trailing period, ≤ 50 chars.
+
+**Body** (non-trivial changes): wrap at 72 chars, explain *why*, call out interface changes by name.
+
+**Breaking changes:** append `!` to type/scope, add `BREAKING CHANGE:` footer naming the module, old interface, and migration step.
+
+```
+feat!(network-hub): rename subnet_id to private_endpoint_subnet_id
+
+BREAKING CHANGE: `subnet_id` removed from network-hub. Rename to
+`private_endpoint_subnet_id` in all calling root configurations.
+```
+
+**One logical change per commit:** interface change + README together; `terraform fmt` in its own `style:` commit; provider bumps in their own `chore(deps):` commit.
+
+## Branches
+
+- Never commit to `main`, `master`, or any protected branch.
+- Name: `<type>/<short-slug>` — `feat/network-hub-peering`, `fix/sql-geo-replication`, `chore/bump-azurerm-4-14`. Lowercase, hyphen-separated, ≤ 40 chars.
+- One topic per branch; split cross-cutting changes into separate PRs.
+
+## Push and PR
+
+- Push with `-u`: `git push -u origin <branch>`.
+- Never `--force`. `--force-with-lease` only on your own unpushed branch.
+- PR title = commit summary (Conventional Commits). Description: what changed, `terraform plan` summary, any breaking changes.
+- Rebase locally before opening a PR (`git rebase origin/main`). Never amend or rebase already-pushed commits — add a new one.
+
+## Pre-commit checklist
+
+- [ ] `git status` — no unintended files
+- [ ] `git diff --cached` — no secrets, state, or plan files
+- [ ] Conventional Commit format, imperative summary ≤ 50 chars
+- [ ] Breaking change flagged with `!` and `BREAKING CHANGE:` footer
+- [ ] Interface change includes README update in same commit
+- [ ] `terraform fmt -recursive` and `terraform validate` clean
