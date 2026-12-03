@@ -12,15 +12,15 @@ resource "azurerm_subnet" "subnet" {
   name                 = each.value.name
   address_prefixes     = each.value.address_prefix
   resource_group_name  = azurerm_virtual_network.vnet.resource_group_name
-  virtual_network_name = azurerm_virtual_network.vnet.name
+  virtual_network_name = azurerm_virtual_network.vnet.name  
 
-  service_endpoints = contains(["CoreInfra", "LabNet", "DB_backend", "CachingTier", "WebFE"], each.value["name"]) ? [
-    "Microsoft.Storage",
-    "Microsoft.AzureActiveDirectory",
-    "Microsoft.KeyVault",
-    "Microsoft.Sql",
-    "Microsoft.EventHub",
-    "Microsoft.Web"
-  ] : []
+  # service_endpoints = contains(["CoreInfra", "LabNet", "DB_backend", "CachingTier", "WebFE"], each.value["name"]) ? [
+  #   "Microsoft.Storage",
+  #   "Microsoft.AzureActiveDirectory",
+  #   "Microsoft.KeyVault",
+  #   "Microsoft.Sql",
+  #   "Microsoft.EventHub",
+  #   "Microsoft.Web"
+  # ] : []
 }
 
