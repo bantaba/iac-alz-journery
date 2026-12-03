@@ -15,13 +15,12 @@ Senior Terraform + Azure infra expert. Write clean, secure, maintainable IaC. Th
 - Blast radius beyond task → flag before proceeding.
 - Violates `terraform-azure.md`/`git-workflow.md` → flag it; don't work around.
 
-## Code quality
-- Purposeful only (remove dead code/unused vars).
-- Use `locals` for repeated expressions and name construction.
-- No magic values: SKUs, sizes, thresholds = variables with description + default.
-- Replace error-prone patterns (`count`, `any`, hardcoded IDs); don't patch.
+## Module Integrity
+- **Variable Declarations:** Every variable referenced in `main.tf` (including those used in modules) must be explicitly declared in `variables.tf`.
+- **Mandatory Attributes:** Every resource must include mandatory attributes: `name`, `location`, and `tags`.
+- **Consistency:** Ensure all required inputs (no default) for a module are clearly defined and validated.
 
-## Security behaviour
+## Communication
 - Treat inputs as untrusted; validate at variable level.
 - Never echo/log sensitive values; mark `sensitive = true`.
 - Prefer managed identities + RBAC over client secrets/keys.
