@@ -2,18 +2,19 @@
 
 Apply these rules when writing, reviewing, or modifying Terraform code targeting Azure. Deviations must be justified in a comment or PR description.
 
+# Terraform on Azure — Agent Rules
+
+Apply these rules when writing, reviewing, or modifying Terraform code targeting Azure. Deviations must be justified in a comment or PR description.
+
 ## Repository layout
 
 ```
 <repo-root>/
 ├── environments/           # dev/, staging/, prod/ — root configs only
-├── modules/                # reusable modules
-│   └── <module-name>/
-│       ├── main.tf
-│       ├── variables.tf
-│       ├── outputs.tf
-│       ├── versions.tf
-│       └── README.md
+├── modules/                # reusable modules organized by zones
+│   ├── common/             # Shared naming, tagging, and logic
+│   ├── platform/           # Foundational infrastructure (Network, Security, Observability, Automation)
+│   └── workloads/          # Application-specific modules
 └── tests/
 ```
 
@@ -26,6 +27,12 @@ Root configs (`environments/<env>/`) are thin: `main.tf` (module blocks), `provi
 - Never hardcode environment names, subscription IDs, regions, or `dev`/`prod` in resource names.
 - Every module requires: `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `README.md`.
 - Block order within any file: `terraform`/`provider` → `locals` → `data` → `resource` → `module`. One blank line between blocks.
+
+## Zone Separation Rules
+
+- **Platform vs. Workload**: Workload modules (in `modules/workloads/`) must only consume outputs from Platform modules (in `modules/platform/`).
+- **Prohibition**: Workloads must never directly modify or manage Platform resources.
+- **Common Logic**: All modules (Platform and Workload) must consume the modules in `src/modules/common/` for tagging and naming.
 
 ## Variables
 
