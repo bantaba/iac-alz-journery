@@ -1,5 +1,5 @@
 output "tags" {
-  value       = merge({
+  value = merge({
     Project     = var.project_name
     Environment = var.environment
     Owner       = var.owner
