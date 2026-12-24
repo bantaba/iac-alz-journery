@@ -34,7 +34,7 @@ variable "private_ip_address_allocation" {
   default     = "Dynamic"
   description = "The allocation method used for the Private IP Address. Possible values are Dynamic and Static. Dynamic means \"An IP is automatically assigned during creation of this Network Interface\"; Static means \"User supplied IP address will be used\""
   validation {
-    condition = contains(["Dynamic", "Static"], var.private_ip_address_allocation)
+    condition     = contains(["Dynamic", "Static"], var.private_ip_address_allocation)
     error_message = "Can ONLY be of the following: \"Dynamic\" or \"Static\". "
   }
 }
